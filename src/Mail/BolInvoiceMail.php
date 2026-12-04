@@ -8,10 +8,12 @@ use Illuminate\Mail\Mailables\Headers;
 use Dashed\DashedCore\Models\Customsetting;
 use Dashed\DashedEcommerceCore\Models\Order;
 use Dashed\DashedEcommerceBol\Classes\BolInvoicePdf;
+use Dashed\DashedEcommerceBol\Classes\BolProductLinks;
 
 /**
  * De mail aan een Bol-klant met de factuur. Bewust een eigen weergave en niet
- * de Dashed-mailtemplate: geen links en niets dat naar de eigen winkel wijst.
+ * de Dashed-mailtemplate: niets dat naar de eigen winkel wijst, alleen bij de
+ * vraag om een beoordeling een link naar het artikel op bol.
  * Niet in de wachtrij, zodat de verzender weet of hij weg is.
  */
 class BolInvoiceMail extends Mailable
@@ -59,6 +61,7 @@ class BolInvoiceMail extends Mailable
             'logoUrl' => $logo ? rescue(fn () => mediaHelper()->getSingleMedia($logo, 'original')->url ?? null, null, false) : null,
             'color' => preg_match('/^#[0-9a-f]{3,8}$/i', $color) ? $color : self::DEFAULT_COLOR,
             'texts' => $this->texts,
+            'links' => filled($this->texts['review_text'] ?? null) ? BolProductLinks::forOrder($this->order) : [],
         ])->render();
     }
 }

@@ -2,6 +2,10 @@
 
 All notable changes to `dashed-ecommerce-bol` will be documented in this file.
 
+## v4.22.0 - 2026-12-04
+
+- Factuurmail aan Bol-klanten: in het blok met de vraag om een beoordeling staat nu een link naar de productpagina van elk gekocht artikel op bol (via `products/{ean}/placement`). Alleen adressen op bol.com; lukt het ophalen niet, dan gaat de mail zonder link. Open- en kliktracking blijven uit.
+
 ## v4.21.0 - 2026-12-04
 
 ### Added

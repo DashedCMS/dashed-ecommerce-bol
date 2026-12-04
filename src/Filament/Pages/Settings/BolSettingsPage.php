@@ -145,7 +145,7 @@ class BolSettingsPage extends Page
                     ->required(),
                 Toggle::make("bol_invoice_mail_review_enabled_{$site['id']}")
                     ->label(__('Vraag om een eerlijke beoordeling op bol'))
-                    ->helperText(__('Een los blok in de factuurmail, zonder links.')),
+                    ->helperText(__('Een los blok in de factuurmail, met een link naar het artikel op bol.')),
                 Toggle::make("bol_invoice_upload_enabled_{$site['id']}")
                     ->label(__('Factuur uploaden naar bol op verzoek van de klant'))
                     ->helperText(__('Kijkt elk kwartier of een klant bij bol om een factuur vroeg. Een upload is niet terug te draaien.'))

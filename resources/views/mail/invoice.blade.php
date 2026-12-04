@@ -1,4 +1,4 @@
-{{-- Factuurmail aan Bol-klanten. Bol verbiedt links naar de eigen winkel: geen <a>, geen footer, geen adres. --}}
+{{-- Factuurmail aan Bol-klanten. Bol verbiedt links naar de eigen winkel: alleen links naar het artikel op bol, geen footer, geen adres. --}}
 <!DOCTYPE html>
 <html lang="{{ $locale }}">
 <head>
@@ -27,7 +27,11 @@
                             <p style="margin:0 0 16px 0;">{!! nl2br(e($texts['body'])) !!}</p>
 
                             @if (! empty($texts['review_text']))
-                                <p style="margin:0 0 16px 0; padding:14px 16px; border-left:4px solid {{ $color }}; background-color:#fafaf9;">{!! nl2br(e($texts['review_text'])) !!}</p>
+                                <p style="margin:0 0 16px 0; padding:14px 16px; border-left:4px solid {{ $color }}; background-color:#fafaf9;">{!! nl2br(e($texts['review_text'])) !!}
+                                    @foreach ($links as $link)
+                                        <br><br><a href="{{ $link['url'] }}" style="color:{{ $color }}; font-weight:bold;">{{ str_replace(':item:', $link['title'], $texts['link_label']) }}</a>
+                                    @endforeach
+                                </p>
                             @endif
 
                             <p style="margin:0 0 16px 0;">{{ $texts['closing'] }}<br>{{ $siteName }}</p>
