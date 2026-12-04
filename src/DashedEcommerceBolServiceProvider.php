@@ -156,6 +156,10 @@ class DashedEcommerceBolServiceProvider extends PackageServiceProvider
             ],
         ]);
 
+        if (method_exists(cms(), 'registerPersonalDataProvider')) {
+            cms()->registerPersonalDataProvider(\Dashed\DashedEcommerceBol\PersonalData\BolPersonalDataProvider::class);
+        }
+
         cms()->registerSettingsDocs(
             page: \Dashed\DashedEcommerceBol\Filament\Pages\Settings\BolSettingsPage::class,
             title: 'Bol instellingen',
@@ -236,6 +240,7 @@ MARKDOWN,
             ->hasCommands([
                 SyncOrdersFromBolCommand::class,
                 SyncDeliveryDatesCommand::class,
+                \Dashed\DashedEcommerceBol\Commands\BackfillBolOrderDetailsCommand::class,
                 RefreshBolToken::class,
                 SyncShipmentsToBol::class,
                 PruneBolShipmentErrorLogsCommand::class,

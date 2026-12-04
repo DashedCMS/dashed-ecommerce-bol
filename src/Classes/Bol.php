@@ -16,6 +16,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Dashed\DashedCore\Notifications\AdminNotifier;
 use Dashed\DashedEcommerceCore\Models\OrderPayment;
 use Dashed\DashedEcommerceCore\Models\OrderProduct;
+use Dashed\DashedEcommerceBol\Models\BolOrderDetail;
 use Dashed\DashedEcommerceBol\Mail\AdminBolShipmentAbandonedMail;
 
 class Bol
@@ -275,13 +276,25 @@ class Bol
             return false;
         }
 
+        $response = self::fetchOrder($order);
+
+        return $response !== null && self::applyDeliveryDate($order, $response['orderItems'] ?? []);
+    }
+
+    /** Het volledige orderantwoord van Bol, of null als dat niet op te halen is. */
+    public static function fetchOrder(Order $order): ?array
+    {
+        if (! $order->bol_order_id) {
+            return null;
+        }
+
         $siteId = $order->site_id ?: Sites::getActive();
 
         self::refreshToken($siteId);
 
         $accessToken = Customsetting::get('bol_access_token', $siteId);
         if (! $accessToken) {
-            return false;
+            return null;
         }
 
         try {
@@ -290,14 +303,10 @@ class Bol
                 ->retry(3, 1000, throw: false)
                 ->get(self::APIURL . '/retailer/orders/' . $order->bol_order_id);
         } catch (ConnectionException $exception) {
-            return false;
+            return null;
         }
 
-        if ($httpResponse->failed()) {
-            return false;
-        }
-
-        return self::applyDeliveryDate($order, $httpResponse->json('orderItems') ?? []);
+        return $httpResponse->successful() ? $httpResponse->json() : null;
     }
 
     public static function syncOrder($bolOrder): void
@@ -383,6 +392,10 @@ class Bol
                 $order->is_priority = true;
             }
             $order->save();
+
+            // Nu bewaren: Bol geeft deze gegevens maar ongeveer een maand. Een
+            // fout hierin mag de import niet tegenhouden.
+            rescue(fn () => BolOrderDetail::storeFromBol($order, $response));
 
             $orderContainsPreOrders = false;
 

@@ -2,6 +2,14 @@
 
 All notable changes to `dashed-ecommerce-bol` will be documented in this file.
 
+## v4.19.0 - 2026-12-04
+
+### Added
+- **Factuurgegevens van Bol-bestellingen worden bewaard.** Bedrijfsnaam, btw-nummer, KvK-nummer, orderreferentie en het volledige factuuradres (`billingDetails`) gaan bij de import naar `dashed__bol_order_details` (model `BolOrderDetail`). Bol geeft ze maar ongeveer een maand, daarna zijn ze weg. De order zelf verandert niet: een btw-nummer daar zou hem in het btw-overzicht als verlegd tellen. Geanonimiseerde waarden worden niet bewaard.
+- `bol:backfill-order-details {--days=31} {--dry-run}` vult recente orders alsnog. Eenmalig draaien na het uitrollen.
+- Verwijder- en inzageverzoeken (AVG) nemen deze gegevens mee.
+- `Bol::fetchOrder($order)` haalt het volledige orderantwoord op.
+
 ## v4.18.0 - 2026-11-25
 
 ### Changed
