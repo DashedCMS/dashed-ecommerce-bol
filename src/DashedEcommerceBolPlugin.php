@@ -10,6 +10,7 @@ use Filament\Forms\Components\TextInput;
 use Dashed\DashedEcommerceCore\Models\Order;
 use Filament\Schemas\Components\Utilities\Get;
 use Dashed\DashedEcommerceBol\Filament\Widgets\BolOrderStats;
+use Dashed\DashedEcommerceBol\Filament\Resources\BolMailTextResource;
 use Dashed\DashedEcommerceBol\Filament\Pages\Settings\BolSettingsPage;
 
 class DashedEcommerceBolPlugin implements Plugin
@@ -22,6 +23,9 @@ class DashedEcommerceBolPlugin implements Plugin
     public function register(Panel $panel): void
     {
         $panel
+            ->resources([
+                BolMailTextResource::class,
+            ])
             ->widgets(self::hasBolOrders() ? [BolOrderStats::class] : [])
             ->pages([
                 BolSettingsPage::class,

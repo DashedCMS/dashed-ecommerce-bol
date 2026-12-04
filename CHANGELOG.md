@@ -2,6 +2,21 @@
 
 All notable changes to `dashed-ecommerce-bol` will be documented in this file.
 
+## v4.21.0 - 2026-12-04
+
+### Added
+- **Factuurmail aan Bol-klanten.** Eigen mail (eigen Blade-view, geen links, geen tracking) met de factuur als bijlage, een instelbaar aantal dagen na verzending (standaard 3), eventueel met de vraag om een eerlijke beoordeling op bol. Schakelaar per site, standaard uit; alleen zendingen van na het aanzetten, hooguit één mail per bestelling, niet bij geannuleerde, geretourneerde of gecrediteerde orders. Teksten per site, taal en productgroep (E-commerce, Bol mailteksten), gecontroleerd op links en op woorden over korting, beloning of sterren.
+- **Factuur uploaden naar Bol op verzoek van de klant.** `bol:upload-invoices` kijkt elk kwartier naar open factuurverzoeken. Eigen schakelaar, standaard uit. Per zending hooguit één geslaagde upload; bij een duidelijke weigering oplopende tussenpozen, bij een time-out of serverfout nooit vanzelf opnieuw. Beheerdersmail bij opgeven. Na controle bij Bol: `bol:upload-invoices --retry={zending}`.
+- Factuur voor bol zonder bankrekening, betaal-QR en website, met leverdatum en bedrijf en btw-nummer uit `BolOrderDetail`. De verstuurde of geüploade PDF wordt privé bewaard onder `dashed/bol-invoices/`.
+- `bol:preview-invoice-mail {order} {testadres}` stuurt een voorbeeld zonder iets te markeren.
+
+### Changed
+- De logregel over bij Bol geannuleerde regels heeft nu de tag `order.bol.lines-cancelled`.
+
+### Upgraden
+- Draait de migratie `create_bol_invoice_tables`.
+- Vereist dashed-ecommerce-core met `hideShopDetails` in de factuurweergave. Een project met een eigen factuurweergave moet die ook bijwerken, anders wordt er niets verstuurd of geüpload.
+
 ## v4.20.0 - 2026-12-04
 
 ### Changed

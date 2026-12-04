@@ -944,7 +944,7 @@ class Bol
 
         self::stampSynced($affected);
 
-        OrderLog::createLog($order->id, note: 'Regel(s) ' . $affected->pluck('bol_id')->implode(', ') . ' zijn al geannuleerd bij Bol.com en worden niet als verzonden gemeld voor order ID ' . $order->bol_order_id);
+        OrderLog::createLog($order->id, BolInvoiceEligibility::LINES_CANCELLED_TAG, 'Regel(s) ' . $affected->pluck('bol_id')->implode(', ') . ' zijn al geannuleerd bij Bol.com en worden niet als verzonden gemeld voor order ID ' . $order->bol_order_id);
     }
 
     /** @return array<int, string> */

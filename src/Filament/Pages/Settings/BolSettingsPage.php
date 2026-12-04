@@ -22,6 +22,7 @@ use Dashed\DashedEcommerceBol\Classes\BolTransporter;
 use Dashed\DashedEcommerceBol\Classes\BolDeliveryCode;
 use Dashed\DashedEcommerceBol\Classes\BolTitleGenerator;
 use Dashed\DashedEcommerceBol\Jobs\GenerateBolTitlesJob;
+use Dashed\DashedEcommerceBol\Classes\BolInvoiceSettings;
 
 class BolSettingsPage extends Page
 {
@@ -55,6 +56,10 @@ class BolSettingsPage extends Page
             $formData["bol_delivery_code_default_{$site['id']}"] = BolDeliveryCode::defaultCode($site['id']);
             $formData["bol_transporter_without_tnt_{$site['id']}"] = BolTransporter::withoutTrackAndTrace($site['id']);
             $formData["bol_orders_priority_{$site['id']}"] = (bool) Customsetting::get('bol_orders_priority', $site['id'], 0);
+            $formData["bol_invoice_mail_enabled_{$site['id']}"] = BolInvoiceSettings::mailEnabled($site['id']);
+            $formData["bol_invoice_mail_days_{$site['id']}"] = BolInvoiceSettings::days($site['id']);
+            $formData["bol_invoice_mail_review_enabled_{$site['id']}"] = BolInvoiceSettings::reviewEnabled($site['id']);
+            $formData["bol_invoice_upload_enabled_{$site['id']}"] = BolInvoiceSettings::uploadEnabled($site['id']);
         }
 
         $this->form->fill($formData);
@@ -121,6 +126,33 @@ class BolSettingsPage extends Page
                 Toggle::make("bol_orders_priority_{$site['id']}")
                     ->label(__('Bol-bestellingen direct als prioriteit markeren'))
                     ->helperText(__('Nieuwe bestellingen vanuit Bol krijgen meteen het vinkje Prioriteit, zodat ze bovenaan de open bestellingen staan.')),
+                Toggle::make("bol_invoice_mail_enabled_{$site['id']}")
+                    ->label(__('Factuurmail aan Bol-klanten'))
+                    ->helperText(fn () => ($since = BolInvoiceSettings::mailEnabled($site['id']) ? BolInvoiceSettings::enabledAt($site['id']) : null)
+                        ? __('Aan sinds :datum. Alleen zendingen van daarna krijgen een mail.', ['datum' => $since->format('d-m-Y H:i')])
+                        : __('Stuurt na verzending een eigen mail met de factuur. Alleen voor zendingen van na het aanzetten.'))
+                    ->columnSpan([
+                        'default' => 1,
+                        'lg' => 2,
+                    ]),
+                TextInput::make("bol_invoice_mail_days_{$site['id']}")
+                    ->label(__('Dagen na verzending'))
+                    ->numeric()
+                    ->integer()
+                    ->minValue(0)
+                    ->maxValue(60)
+                    ->default(BolInvoiceSettings::DEFAULT_DAYS)
+                    ->required(),
+                Toggle::make("bol_invoice_mail_review_enabled_{$site['id']}")
+                    ->label(__('Vraag om een eerlijke beoordeling op bol'))
+                    ->helperText(__('Een los blok in de factuurmail, zonder links.')),
+                Toggle::make("bol_invoice_upload_enabled_{$site['id']}")
+                    ->label(__('Factuur uploaden naar bol op verzoek van de klant'))
+                    ->helperText(__('Kijkt elk kwartier of een klant bij bol om een factuur vroeg. Een upload is niet terug te draaien.'))
+                    ->columnSpan([
+                        'default' => 1,
+                        'lg' => 2,
+                    ]),
             ];
 
             $tabs[] = Tab::make($site['id'])
@@ -152,6 +184,10 @@ class BolSettingsPage extends Page
             Customsetting::set(BolDeliveryCode::SETTING_DEFAULT, $this->form->getState()["bol_delivery_code_default_{$site['id']}"] ?: null, $site['id']);
             Customsetting::set(BolTransporter::SETTING_WITHOUT_TNT, $this->form->getState()["bol_transporter_without_tnt_{$site['id']}"] ?? BolTransporter::DEFAULT_WITHOUT_TNT, $site['id']);
             Customsetting::set('bol_orders_priority', ($this->form->getState()["bol_orders_priority_{$site['id']}"] ?? false) ? 1 : 0, $site['id']);
+            BolInvoiceSettings::setMailEnabled($site['id'], (bool) ($this->form->getState()["bol_invoice_mail_enabled_{$site['id']}"] ?? false));
+            Customsetting::set(BolInvoiceSettings::MAIL_DAYS, (int) ($this->form->getState()["bol_invoice_mail_days_{$site['id']}"] ?? BolInvoiceSettings::DEFAULT_DAYS), $site['id']);
+            Customsetting::set(BolInvoiceSettings::MAIL_REVIEW_ENABLED, ($this->form->getState()["bol_invoice_mail_review_enabled_{$site['id']}"] ?? false) ? 1 : 0, $site['id']);
+            Customsetting::set(BolInvoiceSettings::UPLOAD_ENABLED, ($this->form->getState()["bol_invoice_upload_enabled_{$site['id']}"] ?? false) ? 1 : 0, $site['id']);
         }
 
         Notification::make()

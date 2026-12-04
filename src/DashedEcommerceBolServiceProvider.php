@@ -137,6 +137,15 @@ class DashedEcommerceBolServiceProvider extends PackageServiceProvider
             $schedule->command(SyncBolReturnsCommand::class)
                 ->everyFifteenMinutes()
                 ->withoutOverlapping();
+            // Factuurmail en factuurupload staan standaard uit.
+            $schedule->command(\Dashed\DashedEcommerceBol\Commands\SendBolInvoiceMailsCommand::class)
+                ->hourly()
+                ->when(fn () => \Dashed\DashedEcommerceBol\Classes\BolInvoiceSettings::anyMailEnabled())
+                ->withoutOverlapping();
+            $schedule->command(\Dashed\DashedEcommerceBol\Commands\UploadBolInvoicesCommand::class)
+                ->everyFifteenMinutes()
+                ->when(fn () => \Dashed\DashedEcommerceBol\Classes\BolInvoiceSettings::anyUploadEnabled())
+                ->withoutOverlapping();
             // Vangnet: een Bol-adres dat toch op een nieuwsbrieflijst kwam
             // (een rechtstreekse query, een oudere versie) gaat er elke nacht af.
             if (app()->bound('newsletter')) {
@@ -190,6 +199,17 @@ MARKDOWN,
 6. Controleer in het bol overzicht of bestellingen en voorraad netjes worden uitgewisseld.
 MARKDOWN,
                 ],
+                [
+                    'heading' => 'Factuur voor Bol-klanten',
+                    'body' => <<<MARKDOWN
+Twee schakelaars, allebei standaard uit:
+
+1. **Factuurmail**: Bol-klanten krijgen een aantal dagen na verzending een eigen mail met de factuur, eventueel met de vraag om een eerlijke beoordeling op bol. Alleen voor zendingen van na het aanzetten.
+2. **Factuur uploaden**: vraagt een klant bij bol om een factuur, dan wordt die geüpload. Een upload is niet terug te draaien.
+
+De factuur voor bol heeft geen bankrekening, betaal-QR of website. Eigen teksten beheer je bij E-commerce, Bol mailteksten.
+MARKDOWN,
+                ],
             ],
             fields: [
                 'Client ID' => 'De client ID uit je bol partner account. Dit is een soort gebruikersnaam waarmee de webshop zich bij bol meldt.',
@@ -236,7 +256,7 @@ MARKDOWN,
         $package
             ->name('dashed-ecommerce-bol')
             ->hasTranslations()
-//            ->hasViews()
+            ->hasViews()
 //            ->hasRoutes([
 //                'bolRoutes',
 //            ])
@@ -249,6 +269,9 @@ MARKDOWN,
                 PruneBolShipmentErrorLogsCommand::class,
                 SyncBolReturnsCommand::class,
                 \Dashed\DashedEcommerceBol\Commands\ExcludeBolCustomersFromNewsletter::class,
+                \Dashed\DashedEcommerceBol\Commands\SendBolInvoiceMailsCommand::class,
+                \Dashed\DashedEcommerceBol\Commands\UploadBolInvoicesCommand::class,
+                \Dashed\DashedEcommerceBol\Commands\PreviewBolInvoiceMailCommand::class,
             ]);
 
         cms()->builder('plugins', [
