@@ -24,28 +24,32 @@ class BolMailTexts
             'subject' => 'Je factuur voor je bestelling bij bol (:order:)',
             'body' => "Hoi :name:,\n\nBedankt voor je bestelling bij bol. Je vindt de factuur als bijlage bij deze mail.\n\nHeb je een vraag over je bestelling? Stel hem dan via je bestelling bij bol.",
             'review_text' => 'Wat vind je van :product:? Met een eerlijke beoordeling op bol help je andere kopers. Dat kan via je bestellingen in je bol account.',
-            'link_label' => 'Bekijk :item: op bol',
+            'link_label' => 'Bekijk dit artikel op bol',
+            'link_label_named' => 'Bekijk :item: op bol',
             'closing' => 'Groetjes,',
         ],
         'de' => [
             'subject' => 'Deine Rechnung zu deiner Bestellung bei bol (:order:)',
             'body' => "Hallo :name:,\n\ndanke für deine Bestellung bei bol. Die Rechnung findest du im Anhang dieser Mail.\n\nHast du eine Frage zu deiner Bestellung? Dann stell sie über deine Bestellung bei bol.",
             'review_text' => 'Wie findest du :product:? Mit einer ehrlichen Bewertung bei bol hilfst du anderen Käufern. Das geht über deine Bestellungen in deinem bol Konto.',
-            'link_label' => 'Sieh dir :item: bei bol an',
+            'link_label' => 'Diesen Artikel bei bol ansehen',
+            'link_label_named' => 'Sieh dir :item: bei bol an',
             'closing' => 'Viele Grüße',
         ],
         'en' => [
             'subject' => 'Your invoice for your order at bol (:order:)',
             'body' => "Hi :name:,\n\nThanks for your order at bol. You will find the invoice attached to this email.\n\nDo you have a question about your order? Please ask it through your order at bol.",
             'review_text' => 'What do you think of :product:? An honest review on bol helps other buyers. You can write one from your orders in your bol account.',
-            'link_label' => 'View :item: on bol',
+            'link_label' => 'View this item on bol',
+            'link_label_named' => 'View :item: on bol',
             'closing' => 'Kind regards,',
         ],
         'fr' => [
             'subject' => 'Votre facture pour votre commande chez bol (:order:)',
             'body' => "Bonjour :name:,\n\nMerci pour votre commande chez bol. Vous trouverez la facture en pièce jointe.\n\nVous avez une question sur votre commande ? Posez-la via votre commande chez bol.",
             'review_text' => "Que pensez-vous de :product: ? Un avis sincère sur bol aide d'autres acheteurs. Vous pouvez le laisser depuis vos commandes dans votre compte bol.",
-            'link_label' => 'Voir :item: sur bol',
+            'link_label' => 'Voir cet article sur bol',
+            'link_label_named' => 'Voir :item: sur bol',
             'closing' => 'Cordialement,',
         ],
     ];
@@ -99,7 +103,7 @@ class BolMailTexts
      * De teksten voor deze bestelling, per veld: eerst de productgroep (op
      * volgorde van de regels), dan de site, anders de standaardtekst.
      *
-     * @return array{subject: string, body: string, review_text: ?string, link_label: string, closing: string}
+     * @return array{subject: string, body: string, review_text: ?string, link_label: string, link_label_named: string, closing: string}
      */
     public static function resolve(Order $order, ?string $locale = null): array
     {

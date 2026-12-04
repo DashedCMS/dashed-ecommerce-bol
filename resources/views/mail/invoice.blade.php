@@ -29,7 +29,7 @@
                             @if (! empty($texts['review_text']))
                                 <p style="margin:0 0 16px 0; padding:14px 16px; border-left:4px solid {{ $color }}; background-color:#fafaf9;">{!! nl2br(e($texts['review_text'])) !!}
                                     @foreach ($links as $link)
-                                        <br><br><a href="{{ $link['url'] }}" style="color:{{ $color }}; font-weight:bold;">{{ str_replace(':item:', $link['title'], $texts['link_label']) }}</a>
+                                        <br><br><a href="{{ $link['url'] }}" style="color:{{ $color }}; font-weight:bold;">{{ count($links) === 1 ? $texts['link_label'] : str_replace(':item:', $link['title'], $texts['link_label_named']) }}</a>
                                     @endforeach
                                 </p>
                             @endif
