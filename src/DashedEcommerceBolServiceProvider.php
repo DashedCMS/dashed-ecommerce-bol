@@ -31,6 +31,9 @@ class DashedEcommerceBolServiceProvider extends PackageServiceProvider
             \Dashed\DashedEcommerceBol\Newsletter\ExcludeBolCustomers::register();
         }
 
+        // Bol verbiedt verzendupdates en losse track & trace aan zijn klanten.
+        \Dashed\DashedEcommerceBol\Classes\BolShippingMailGuard::register();
+
         // Uitkomst van een Bol-retour terugmelden aan Bol. Achter class_exists:
         // de events en het uitbreidingspunt bestaan pas sinds ec-core met
         // deelproject 3 van de retouren-epic.

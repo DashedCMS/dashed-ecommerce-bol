@@ -2,6 +2,11 @@
 
 All notable changes to `dashed-ecommerce-bol` will be documented in this file.
 
+## v4.20.0 - 2026-12-04
+
+### Changed
+- **Bol-klanten krijgen geen track & trace-mail en geen statusmails meer.** Bol verbiedt verzendupdates en losse track & trace tenzij de klant erom vraagt. Geldt voor elk Bol-adres, ook bij een kassa- of vervangende order, en ook voor de knop "Voeg track and trace toe". Andere mail aan die adressen gaat gewoon.
+
 ## v4.19.0 - 2026-12-04
 
 ### Added
